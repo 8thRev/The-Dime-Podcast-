@@ -34,6 +34,12 @@ const STATIC_PAGES = [
 ];
 const STATIC_PAGE_PATHS = new Set(STATIC_PAGES.map((p) => p.path));
 
+// Mirrors the DINNER_ENABLED gate (docs/table-for-six.md): unset means off.
+function dinnerEnabledAtBuild() {
+  const v = String(process.env.DINNER_ENABLED || '').trim().toLowerCase();
+  return v !== '' && v !== '0' && v !== 'false';
+}
+
 // Named AI/LLM crawlers get an explicit allow rule rather than relying on
 // the wildcard fallthrough — makes this site's LLM-discoverability intent
 // auditable instead of incidental.
@@ -257,7 +263,21 @@ module.exports = {
   // advertised through <link rel="alternate"> in _document.js instead.
   // /episodes/search is the server rendered result page behind /episodes?q=,
   // reached only through a rewrite and noindex.
-  exclude: ['/llms.txt', '/llms-full.txt', '/rss.xml', '/newsletter/rss.xml', '/episodes/search'],
+  //
+  // Table for Six (/dinner/*): every page under /dinner is a token page, the
+  // admin, a post-signup step or the pilot's noindex privacy notice, none of
+  // which belongs in a sitemap. The landing page is listed only when the
+  // build has the pilot switched on, because with DINNER_ENABLED unset it
+  // 404s and verify-site check 4 would rightly fail a sitemap that lists it.
+  exclude: [
+    '/llms.txt',
+    '/llms-full.txt',
+    '/rss.xml',
+    '/newsletter/rss.xml',
+    '/episodes/search',
+    '/dinner/*',
+    ...(dinnerEnabledAtBuild() ? [] : ['/dinner']),
+  ],
   robotsTxtOptions: {
     sitemaps: [
       `${siteUrl}/sitemap.xml`,

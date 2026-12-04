@@ -62,15 +62,16 @@ function smtpTransport() {
  * @param {string} message.replyTo  So replying in the inbox answers the person.
  * @param {string} message.subject
  * @param {string} message.text
+ * @param {string} [message.html] Optional HTML alternative (dinner emails).
  * @param {string} label            Prefix for server logs.
  * @returns {Promise<{ok: boolean, configured: boolean, via?: string}>}
  */
-export async function sendMail({ from, to, replyTo, subject, text }, label = 'sendMail') {
+export async function sendMail({ from, to, replyTo, subject, text, html }, label = 'sendMail') {
   const transport = smtpTransport();
 
   if (transport) {
     try {
-      await transport.sendMail({ from, to, replyTo, subject, text });
+      await transport.sendMail({ from, to, replyTo, subject, text, ...(html ? { html } : {}) });
       return { ok: true, configured: true, via: 'smtp' };
     } catch (err) {
       // A stale cached transport (Google rotated the App Password, socket died
@@ -90,7 +91,7 @@ export async function sendMail({ from, to, replyTo, subject, text }, label = 'se
           Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ from, to: [to], reply_to: replyTo, subject, text }),
+        body: JSON.stringify({ from, to: [to], reply_to: replyTo, subject, text, ...(html ? { html } : {}) }),
       });
       if (!response.ok) {
         console.error(`[${label}] Resend rejected the send:`, response.status, await response.text());

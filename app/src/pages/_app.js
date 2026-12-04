@@ -5,8 +5,24 @@ import Script from 'next/script';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { pageview, resetMilestones } from '@/lib/analytics';
+import { isPrivateDinnerPath } from '@/lib/dinner/privatePaths';
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
+
+// Table for Six token and admin pages (lib/dinner/privatePaths.js) carry a
+// bearer token in the URL, so nothing about them may reach an analytics
+// vendor. Skipping our own page_view is not enough: GA4 enhanced measurement
+// (scroll, outbound click) sends its own hits with the current URL. GA's
+// documented opt-out flag stops every hit from this property while it is set,
+// and it is checked at send time, so it is flipped per route.
+function gateGa(path) {
+  if (!GA_ID || typeof window === 'undefined') return;
+  window[`ga-disable-${GA_ID}`] = isPrivateDinnerPath(path);
+}
+
+// Vercel Analytics and Speed Insights both report the URL. Returning null
+// drops the event.
+const dropPrivateDinner = (event) => (isPrivateDinnerPath(event?.url) ? null : event);
 
 // next/head applies the incoming page's title element as a DOM mutation
 // *after* routeChangeComplete fires, so page_title has to wait for that
@@ -51,6 +67,9 @@ function whenTitleSettled(fn) {
 
 export default function App({ Component, pageProps }) {
   const router = useRouter();
+  // During render, not in an effect, so the flag is set before gtag.js (loaded
+  // afterInteractive below) sends anything on a hard load of a private page.
+  gateGa(router.asPath);
 
   // Exactly one page_view per navigation, fired from here. The gtag bootstrap
   // in _document.js sets send_page_view: false, so this effect is the only
@@ -78,14 +97,29 @@ export default function App({ Component, pageProps }) {
       // Reset immediately rather than inside the wait: milestones belong to the
       // page the visitor is already looking at.
       resetMilestones();
+      if (isPrivateDinnerPath(url)) return;
       flushPending = whenTitleSettled(() => {
         flushPending = null;
         pageview(url);
       });
     };
 
+    // Settle the outgoing page's page_view first, then gate GA for the page
+    // being entered, so neither leaks into the other.
+    const onRouteStart = (url, { shallow } = {}) => {
+      if (shallow) return;
+      if (flushPending) flushPending();
+      gateGa(url);
+    };
+    // A navigation that fails or is cancelled leaves the visitor where they were.
+    const onRouteError = () => gateGa(window.location.pathname);
+
+    router.events.on('routeChangeStart', onRouteStart);
     router.events.on('routeChangeComplete', onRouteChange);
+    router.events.on('routeChangeError', onRouteError);
     return () => {
+      router.events.off('routeChangeError', onRouteError);
+      router.events.off('routeChangeStart', onRouteStart);
       router.events.off('routeChangeComplete', onRouteChange);
       if (flushPending) flushPending();
     };
@@ -97,8 +131,8 @@ export default function App({ Component, pageProps }) {
   return (
     <>
       <Component {...pageProps} />
-      <Analytics />
-      <SpeedInsights />
+      <Analytics beforeSend={dropPrivateDinner} />
+      <SpeedInsights beforeSend={dropPrivateDinner} />
       {GA_ID && (
         <Script strategy="afterInteractive" src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />
       )}
