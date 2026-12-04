@@ -159,7 +159,7 @@ const sitemapPaths = sitemapLocs.map((l) => normalise(l.replace(SITE_URL, '')) |
 
 // --- Sample selection -------------------------------------------------------
 
-const STATIC_SAMPLE = ['/', '/episodes', '/episodes?q=280e', '/guests', '/topics', '/videos', '/newsletter', '/answers', '/about', '/sponsorship', '/privacy', '/terms'];
+const STATIC_SAMPLE = ['/', '/episodes', '/episodes?q=280e', '/guests', '/topics', '/videos', '/newsletter', '/answers', '/about', '/sponsorship', '/privacy', '/terms', '/dinner/privacy'];
 
 // Page files that are only ever reached through a rewrite in next.config.js,
 // mapped to the public URL that reaches them. The file's own path is not a
@@ -188,7 +188,41 @@ const MARKDOWN_KINDS = ['/episodes/', '/guests/', '/newsletter/', '/answers/', '
 const MARKDOWN_SAMPLE = dynamicSample.filter((p) => MARKDOWN_KINDS.some((k) => p.startsWith(k))).map((p) => `${p}.md`);
 const topicSample = dynamicSample.find((p) => p.startsWith('/topics/'));
 const TOPIC_LLMS_SAMPLE = topicSample ? [`${topicSample}/llms.txt`] : [];
-const htmlSample = [...STATIC_SAMPLE, ...dynamicSample];
+// Table for Six (/dinner/*, docs/table-for-six.md) is a pilot behind
+// DINNER_ENABLED. With the gate off, which is how CI builds, these routes 404,
+// except the manage and plans token pages, which stay up so existing guests
+// can still withdraw or cancel (the rollback rule). /dinner/privacy is never
+// gated and sits in STATIC_SAMPLE like any other page.
+//
+// So each gated route gets an explicit sample, the way REWRITTEN_ROUTE_SAMPLES
+// covers a file whose own path is not a public URL, and check 15 below
+// requests every one of them: a 5xx or no answer fails, in either gate state.
+// When the gate is on, the public pages also join htmlSample for checks 9-13.
+// The token and admin pages never do: they are noindex,nofollow and carry no
+// canonical, og:url or description on purpose (a token must not be repeated
+// into tags that unfurlers read), so checks 10 and 11 would fail them by
+// design. The token is a dummy, so they render their "link not found" state.
+const GATED_ROUTE_SAMPLES = {
+  '/dinner': '/dinner',
+  '/dinner/joined': '/dinner/joined',
+  '/dinner/[eventSlug]': '/dinner/verify-site-sample',
+  '/dinner/verify/[token]': '/dinner/verify/verify-site-sample',
+  '/dinner/manage/[token]': '/dinner/manage/verify-site-sample',
+  '/dinner/offer/[token]': '/dinner/offer/verify-site-sample',
+  '/dinner/plans/[token]': '/dinner/plans/verify-site-sample',
+  '/dinner/feedback/[token]': '/dinner/feedback/verify-site-sample',
+  '/dinner/admin': '/dinner/admin',
+  '/dinner/admin/events/[id]': '/dinner/admin/events/verify-site-sample',
+  '/dinner/admin/events/[id]/metrics': '/dinner/admin/events/verify-site-sample/metrics',
+};
+const dinnerHome = await getPage('/dinner');
+const DINNER_ON = dinnerHome.status === 200;
+// An open or closed event linked from the landing page, if there is one.
+const dinnerEvent = DINNER_ON
+  ? dinnerHome.body.match(/href="(\/dinner\/(?!privacy"|joined")[a-z0-9-]+)"/)?.[1] ?? null
+  : null;
+const dinnerPublicSample = DINNER_ON ? ['/dinner', '/dinner/joined', ...(dinnerEvent ? [dinnerEvent] : [])] : [];
+const htmlSample = [...STATIC_SAMPLE, ...dynamicSample, ...dinnerPublicSample];
 const sampleUrls = [...htmlSample, ...NON_HTML_ENDPOINTS, ...MARKDOWN_SAMPLE, ...TOPIC_LLMS_SAMPLE];
 
 // --- Check 15: route coverage (runs first — it gates the value of everything
@@ -198,6 +232,7 @@ const routes = walk(PAGES_DIR).map(fileToRoute).filter(Boolean);
 const uncovered = routes.filter((route) => {
   const re = routeToRegExp(route);
   if (REWRITTEN_ROUTE_SAMPLES[route] && sampleUrls.includes(REWRITTEN_ROUTE_SAMPLES[route])) return false;
+  if (GATED_ROUTE_SAMPLES[route] && re.test(GATED_ROUTE_SAMPLES[route])) return false;
   return !sampleUrls.some((u) => re.test(u));
 });
 for (const route of uncovered) {
@@ -207,7 +242,15 @@ for (const route of uncovered) {
       `or the whole suite silently skips that page type`
   );
 }
+// A gated sample only counts as coverage if it was actually requested and the
+// server answered without crashing. 200, 404 and redirects are all legitimate
+// depending on the gate and on admin login; a 5xx is a page that throws.
+const gatedResults = await mapLimit(Object.values(GATED_ROUTE_SAMPLES), 6, async (p) => ({ p, ...(await status(p)) }));
+for (const { p, status: s, error } of gatedResults) {
+  if (!s || s >= 500) fail('15 route-coverage', `${p} returned ${s || error} (Table for Six gated sample)`);
+}
 log(`[15] route coverage: ${routes.length} routes, ${routes.length - uncovered.length} covered`);
+log(`[15] Table for Six: gate ${DINNER_ON ? 'on' : 'off'}, ${gatedResults.length} gated samples requested, ${dinnerPublicSample.length} added to the head-checked sample`);
 
 // --- Checks 1/2/3: build assets ---------------------------------------------
 

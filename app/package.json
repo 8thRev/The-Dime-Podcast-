@@ -9,7 +9,8 @@
     "build": "npm run checkseo && npm run checklayout && node scripts/write-build-info.mjs && next build && next-sitemap --config next-sitemap.config.js",
     "start": "next start",
     "lint": "next lint",
-    "checklayout": "node scripts/check-layout.mjs"
+    "checklayout": "node scripts/check-layout.mjs",
+    "test:dinner": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"test/dinner/*.test.mjs\""
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
@@ -19,6 +20,7 @@
     "next": "^15.0.0",
     "next-sitemap": "^4.2.3",
     "nodemailer": "^9.0.5",
+    "postgres": "^3.4.10",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "remark": "^15.0.1",

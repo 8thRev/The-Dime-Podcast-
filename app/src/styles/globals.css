@@ -1992,3 +1992,703 @@ a.pill:hover .count {
   color: var(--text-headline);
   text-wrap: pretty;
 }
+
+/* ============================================================
+   DINNER
+   Table for Six (/dinner/*, issue #119). Existing tokens only. The
+   display serif is for headlines and the segment on a guest card,
+   never below 18px; labels stay mono. Every tap target is at least
+   44px tall, and focus is always visible.
+   ============================================================ */
+.dn :focus-visible {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 2px;
+}
+
+.dn a {
+  color: var(--text-accent);
+}
+
+.dn-body {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  max-width: 64ch;
+  margin-top: 12px;
+}
+
+.dn-prewrap {
+  white-space: pre-line;
+}
+
+.dn-gap {
+  margin-top: 32px;
+}
+
+.dn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  text-decoration: none;
+}
+
+.dn-btn:hover {
+  text-decoration: none;
+}
+
+.dn-btn[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+a.btn-teal.dn-btn,
+a.btn-teal.dn-btn:hover {
+  color: var(--btn-primary-text);
+}
+
+.dn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.dn-status {
+  min-height: 24px;
+  margin-top: 12px;
+}
+
+/* Hero */
+.dn-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
+  gap: clamp(32px, 4vw, 56px);
+  align-items: center;
+}
+
+@media (max-width: 899px) {
+  .dn-hero {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+}
+
+.dn-hero-body {
+  margin-top: 28px;
+  max-width: 58ch;
+}
+
+.dn-hero-body p {
+  font-family: var(--font-body);
+  font-size: clamp(17px, 1.6vw, 19px);
+  line-height: 1.7;
+  color: var(--text-primary);
+  margin-top: 16px;
+}
+
+.dn-hero-body p:first-child {
+  margin-top: 0;
+}
+
+.dn-cta-row {
+  margin-top: 32px;
+}
+
+/* Two short beats, each on its own line, read as a pause. */
+.dn-hero-body .dn-hero-beats span {
+  display: block;
+}
+
+/* Hero table, seen from above: a round tabletop with the tagline and six
+   seat chips placed by angle. Sized with container units so the chips stay
+   on the rim at any width. */
+.dn-table {
+  container-type: inline-size;
+  position: relative;
+  width: min(100%, 460px);
+  aspect-ratio: 1;
+  justify-self: center;
+  align-self: center;
+}
+
+.dn-table-top {
+  position: absolute;
+  inset: 21%;
+  border-radius: 50%;
+  background: var(--card-bg);
+  border: 1px solid var(--border-default);
+  box-shadow: 0 0 0 10px var(--bg-overlay), 0 18px 40px rgba(21, 19, 15, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 9cqw;
+}
+
+.dn-table-tagline {
+  font-family: var(--font-display);
+  font-size: clamp(18px, 6.2cqw, 30px);
+  line-height: 1.1;
+  color: var(--text-headline);
+}
+
+.dn-table-note {
+  margin-top: 2.6cqw;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.dn-seat {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(var(--a)) translateX(37cqw) rotate(calc(-1 * var(--a)));
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-default);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.dn-seat--open {
+  border: 1px dashed var(--border-accent);
+  color: var(--text-accent);
+  background: var(--bg-base);
+}
+
+@media (max-width: 899px) {
+  .dn-table {
+    width: min(100%, 360px);
+    margin-top: 8px;
+  }
+}
+
+.dn-tagline {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3vw, 36px);
+  line-height: 1.1;
+  color: var(--text-headline);
+  margin-bottom: 12px;
+}
+
+.dn-row-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* Status pills: the text carries the meaning, colour only supports it. */
+.dn-pill {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  border-radius: var(--radius-full);
+  padding: 6px 12px;
+  color: var(--text-secondary);
+  background: var(--bg-overlay);
+  border: 1px solid var(--border-default);
+}
+
+.dn-pill--open {
+  color: var(--text-accent);
+  background: var(--tag-bg);
+  border-color: var(--tag-border);
+}
+
+.dn-pill--pending {
+  color: var(--text-headline);
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-strong);
+}
+
+.dn-empty {
+  padding: 32px 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.dn-empty-title {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.6vw, 30px);
+  color: var(--text-headline);
+}
+
+/* How it works */
+.dn-steps {
+  list-style: none;
+  display: grid;
+  gap: 0;
+}
+
+.dn-steps-item {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 16px;
+  padding: 24px 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.dn-steps--compact {
+  margin-top: 32px;
+}
+
+.dn-steps-num {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-accent);
+  padding-top: 6px;
+}
+
+.dn-steps-title {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.2vw, 26px);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--text-headline);
+}
+
+.dn-section {
+  margin-top: 36px;
+}
+
+.dn-expect {
+  list-style: none;
+  display: grid;
+  gap: 14px;
+}
+
+.dn-expect li {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  padding-left: 18px;
+  border-left: 2px solid var(--border-accent);
+}
+
+.dn-expect strong {
+  color: var(--text-headline);
+  font-weight: 600;
+}
+
+/* Facts list */
+.dn-facts {
+  display: grid;
+  gap: 0;
+  margin-top: 16px;
+}
+
+.dn-facts--hero {
+  margin-top: 28px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  column-gap: 32px;
+}
+
+.dn-fact {
+  padding: 14px 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.dn-fact dd {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  margin-top: 4px;
+}
+
+.dn-venue {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3vw, 36px);
+  line-height: 1.1;
+  color: var(--text-headline);
+}
+
+/* Guest cards */
+.dn-guests {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.dn-guest {
+  height: 100%;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-card);
+}
+
+.dn-guest--you {
+  border-color: var(--border-accent);
+  border-width: 2px;
+  padding: 21px;
+}
+
+.dn-guest-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dn-you {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-accent);
+  background: var(--tag-bg);
+  border-radius: var(--radius-full);
+  padding: 4px 10px;
+}
+
+.dn-guest-segment {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1.15;
+  color: var(--text-headline);
+  margin-top: 14px;
+  margin-bottom: 6px;
+}
+
+.dn-guest-starter {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.dn-guest-starter p {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--text-primary);
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+
+.dn-notice {
+  margin-top: 24px;
+  padding: 16px 18px;
+  border: 1px solid var(--border-default);
+  border-left: 3px solid var(--color-warning);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  max-width: 64ch;
+}
+
+.dn-countdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: baseline;
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: var(--text-primary);
+}
+
+.dn-countdown-abs {
+  font-weight: 600;
+  color: var(--text-headline);
+}
+
+.dn-countdown-rel {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-accent);
+}
+
+.dn-confirm {
+  margin-top: 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.dn-confirm .dn-body {
+  margin-top: 0;
+}
+
+.dn-confirm .dn-actions {
+  margin-top: 16px;
+}
+
+/* Signup and manage form */
+.dn-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: clamp(32px, 5vw, 72px);
+  align-items: start;
+}
+
+@media (max-width: 899px) {
+  .dn-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dn-aside {
+    order: -1;
+  }
+}
+
+.dn-aside .card-panel {
+  position: sticky;
+  top: 96px;
+}
+
+.dn-form-title {
+  margin-top: 0;
+}
+
+.dn-mini-steps {
+  padding-left: 20px;
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.dn-form {
+  margin-top: 8px;
+}
+
+.dn-step {
+  padding: 32px 0 8px;
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 24px;
+}
+
+.dn-step .section-label {
+  margin-bottom: 8px;
+}
+
+.dn-field,
+.dn-fieldset,
+.dn-checkrow {
+  margin-top: 24px;
+}
+
+.dn-fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+.dn-legend {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text-headline);
+  margin-bottom: 4px;
+  padding: 0;
+}
+
+.dn-optional {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.dn-hint {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+  max-width: 64ch;
+}
+
+.dn-input {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  font-size: 16px;
+  margin-top: 6px;
+}
+
+textarea.dn-input {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.dn-input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.dn-choices {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.dn-choices--cols {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.dn-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 48px;
+  padding: 12px 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.dn-choice:hover {
+  border-color: var(--border-strong);
+}
+
+.dn-choice:has(input:checked) {
+  border-color: var(--border-accent);
+  background: var(--tag-bg);
+}
+
+.dn-choice:has(input:focus-visible) {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 2px;
+}
+
+.dn-choice input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  padding: 0;
+  accent-color: var(--text-accent);
+  cursor: pointer;
+}
+
+.dn-choice input:focus-visible {
+  outline: none;
+}
+
+.dn-choice--solo {
+  background: transparent;
+}
+
+.dn-choice-sub {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.dn-fieldset[aria-invalid='true'] .dn-choice {
+  border-color: var(--color-danger);
+}
+
+/* Error text stays at headline contrast: the red is the bar, not the words,
+   because --color-danger misses 4.5:1 as text. */
+.dn-error {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-headline);
+  border-left: 3px solid var(--color-danger);
+  padding-left: 10px;
+  margin-top: 8px;
+}
+
+.dn-ok {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-accent);
+}
+
+.dn-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 20px;
+}
+
+@media (max-width: 767px) {
+  .dn-preview {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dn-preview-card {
+  max-width: 360px;
+}
+
+.dn-preview-toggles {
+  margin-top: 0;
+}
+
+.dn-preview-toggles .dn-checkrow {
+  margin-top: 8px;
+}
+
+.dn-submit {
+  padding-top: 32px;
+  margin-top: 24px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.dn-submit .meta {
+  margin-top: 10px;
+}
+
+/* Honeypot: off-screen rather than display:none. See lib/formSpam.js. */
+.dn-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+@media (max-width: 480px) {
+  .dn-steps-item {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .dn-actions .dn-btn {
+    width: 100%;
+  }
+}
+
+.dn-table-tagline span {
+  display: block;
+}
