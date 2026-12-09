@@ -1,12 +1,12 @@
 {
   "value": 4.9,
-  "count": 115,
+  "count": 116,
   "source": "Apple Podcasts, summed across storefronts (id1540199573)",
-  "updatedAt": "2026-12-06",
+  "updatedAt": "2026-12-09",
   "storefronts": {
     "us": {
-      "count": 110,
-      "stars": 536
+      "count": 111,
+      "stars": 541
     },
     "ca": {
       "count": 2,
