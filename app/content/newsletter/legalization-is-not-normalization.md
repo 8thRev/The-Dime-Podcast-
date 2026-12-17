@@ -12,9 +12,9 @@ linkedinUrl: ""
 
 **TLDR**
 
-The cannabis industry has made considerable progress on legalization, but social acceptance hasn't necessarily kept pace.
+We may be further along in legalization than we are in normalization, and those of us closest to the industry may be the least equipped to recognize that gap.
 
-A conversation at my son's kindergarten fundraiser exposed an uncomfortable question: **How much of our industry's growth is still constrained by stigma rather than legislation?**
+My son's kindergarten fundraiser was an uncomfortable reminder that cannabis is still polarizing.
 
 ---
 
